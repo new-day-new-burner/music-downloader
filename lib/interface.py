@@ -212,3 +212,69 @@ class GUI(object):
         except tk.TclError:
             messagebox.showerror("Error", "Clipboard is empty or invalid!")
 
+class CLI(object):
+    def __init__(self, download_manager):
+        self.download_manager = download_manager
+        self.mode = "video"
+        self.format = self.download_manager.preferred_format
+        self.outdir = self.download_manager.outdir
+
+    def run(self):
+        while True:
+            cmdstr = input("> ")
+            if cmdstr == "":
+                continue
+            cmdparts = cmdstr.split(" ")
+            cmd = cmdparts[0]
+            if len(cmdparts) > 1:
+                args = cmdparts[1:]
+            else:
+                args = []
+
+            if cmd == "help":
+                print(f"Command List:")
+                print(f"help\tDisplay help message")
+                print(f"clear\tClear the screen")
+                print(f"exit\tExit the program")
+                print(f"set SETTING VALUE\tModify a setting")
+                print(f"download URL\tInitiate a download")
+            elif cmd == "clear":
+                os.system("clear")
+            elif cmd == "exit":
+                break
+            elif cmd == "show":
+                print(f"Current Settings:")
+                print(self.mode)
+                print(self.format)
+                print(self.outdir)
+            elif cmd == "set":
+                if len(args) != 2:
+                    print(f"Invalid usage!")
+                    continue
+                setting = args[0]; value = args[1]
+
+                if setting == "mode":
+                    if value not in ("video", "playlist"):
+                        print(f"Invalid value!")
+                        continue
+                    self.mode = value
+                elif setting == "format":
+                    self.format = value
+                elif setting == "outdir":
+                    self.outdir = value
+                else:
+                    print(f"Invalid setting!")
+                    continue
+            elif cmd == "download":
+                self.download_manager.preferred_format = self.format
+                self.download_manager.outdir = self.outdir
+                if self.mode == "video":
+                    self.download_manager.download_video(args[0])
+                elif self.mode == "playlist":
+                    self.download_manager.download_playlist(args[0])
+            else:
+                print(f"Invalid command!")
+                continue
+
+
+

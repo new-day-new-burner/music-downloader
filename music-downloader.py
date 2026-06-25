@@ -13,14 +13,15 @@ import sys
 import getopt
 import configparser
 from lib.download import DownloadManager
-from lib.interface import GUI
+from lib.interface import GUI, CLI
 
-def main(debug, config):
+def main(debug, config, text_mode):
     """ Main function, contains core program logic
 
     Arguments:
         debug - boolean - Enables/disables debugging output
         config - ConfigParser object - Readable configuration file data
+        text_mode - boolean - Runs in the console if true
        
     Returns:
         None
@@ -29,8 +30,12 @@ def main(debug, config):
     # Initialize a new DownloadManager object
     download_manager = DownloadManager(debug, config)
 
-    # Launch the GUI
-    gui = GUI(download_manager)
+    # Launch the GUI if not running in text mode
+    if not text_mode:
+        gui = GUI(download_manager)
+    else:
+        cli = CLI(download_manager)
+        cli.run()
 
     return None
 
@@ -38,19 +43,20 @@ def main(debug, config):
 if __name__ == "__main__":
      # Parse command line arguments
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "hdc:", ["help", "debug", "config="])
+        opts, args = getopt.getopt(sys.argv[1:], "hdc:t", ["help", "debug", "config=", "text-mode"])
     except getopt.GetoptError as err_msg:
         print(err_msg)
         sys.exit(1)
 
     debug = False
     config_file = "config/music-downloader.conf"
+    text_mode = False
 
     for opt, arg in opts:
         if opt in ("-h", "--help"):
             # Display help message and exit
             print("USAGE:")
-            print(f"\t{sys.argv[0]} [-h] [-d] [-c CONFIG]")
+            print(f"\t{sys.argv[0]} [-h] [-d] [-c CONFIG] [-t]")
             sys.exit(0)
 
         elif opt in ("-d", "--debug"):
@@ -67,9 +73,13 @@ if __name__ == "__main__":
                 print("Error! Specified configuration file does not exist! Check the filepath and try again!")
                 sys.exit(1)
 
+        elif opt in ("-t", "--text-mode"):
+            # Runs in text-only mode in the console
+            text_mode = True
+
     # Read the configuration file
     config = configparser.ConfigParser()
     config.read(config_file)
 
     # main function
-    main(debug, config)
+    main(debug, config, text_mode)
