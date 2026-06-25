@@ -220,6 +220,11 @@ class CLI(object):
         self.outdir = self.download_manager.outdir
 
     def run(self):
+        print(f"+------------------+")
+        print(f"| Music Downloader |")
+        print(f"+------------------+")
+        print(f"Running in text mode.")
+        print(f"Commands can be entered below. See 'help' for usage information.")
         while True:
             cmdstr = input("> ")
             if cmdstr == "":
@@ -232,12 +237,21 @@ class CLI(object):
                 args = []
 
             if cmd == "help":
+                print(f"Music Downloader")
+                print(f"A program for downloading music from YouTube")
+                print(f"")
                 print(f"Command List:")
                 print(f"help\tDisplay help message")
                 print(f"clear\tClear the screen")
                 print(f"exit\tExit the program")
+                print(f"show\tShows the current settings")
                 print(f"set SETTING VALUE\tModify a setting")
                 print(f"download URL\tInitiate a download")
+                print(f"")
+                print(f"Settings:")
+                print(f"mode\tThe download mode. Can be either 'video' or 'playlist'")
+                print(f"format\tThe format to download the content in. Can be 'mp3', 'm4a', or 'wav'")
+                print(f"outdir\tThe directory to download to. Must be a valid directory path")
             elif cmd == "clear":
                 os.system("clear")
             elif cmd == "exit":
